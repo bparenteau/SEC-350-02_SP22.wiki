@@ -1,4 +1,5 @@
 # Lab 1.1 fw01 Configuration
+**_Note: This specific configuration is for this environment and this lab, make sure to change descriptions, interfaces, and addresses to be relevant to where this is being used._**
 
 ## Setting Hostname
 Log in with the given credentials.  
