@@ -45,7 +45,8 @@ Save
 _Note: This specific configuration is for this environment and this lab, make sure to change descriptions, interfaces, and addresses to be relevant to where this is being used._
 
 # Assessment Deliverable 10
-`vyos@edge01-braeden:~$ show configuration commands | grep -v "syslog global\|ntp\|login\|console\|config\|hw-id\|loopback\|conntrack"  
+```
+vyos@edge01-braeden:~$ show configuration commands | grep -v "syslog global\|ntp\|login\|console\|config\|hw-id\|loopback\|conntrack"  
 set firewall name DMZ-to-LAN default-action 'drop'  
 set firewall name DMZ-to-LAN enable-default-log  
 set firewall name DMZ-to-LAN rule 10 action 'accept'  
@@ -135,4 +136,5 @@ set zone-policy zone LAN from WAN firewall name 'WAN-to-LAN'
 set zone-policy zone LAN interface 'eth2'  
 set zone-policy zone WAN from DMZ firewall name 'DMZ-to-WAN'  
 set zone-policy zone WAN from LAN firewall name 'LAN-to-WAN'  
-set zone-policy zone WAN interface 'eth0'  `
+set zone-policy zone WAN interface 'eth0'  
+```
