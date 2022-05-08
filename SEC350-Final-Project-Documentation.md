@@ -31,8 +31,8 @@ This will send Authentication Logs to log01 (the designated address) which are v
 ## Splunk Installation and Configuration 
 
 Create a user to use with spunk from root with the following commands:
-`groupadd splunk  
-useradd -d /opt/splunk -m -g splunk splunk`  
+```groupadd splunk  
+useradd -d /opt/splunk -m -g splunk splunk``` 
 Make sure to add a password to this new user!  
 
 From root, run the following command to install splunk on the CentOS box:  
@@ -55,8 +55,8 @@ Once logged in to the page, go to Settings -> Data inputs -> Files and Directori
 
 ## Authentication Logs (repeated on Zeek as well)
 On web01, create a configuration file in /etc/rsyslog.d. For now, that file should contain the following:  
-`user.notice @172.16.200.11  
-authpriv.* @172.16.200.11`  
+```user.notice @172.16.200.11  
+authpriv.* @172.16.200.11```  
 This second line will allow for Authentication logs to be sent to Log01
 
 ## HTTP Logging
@@ -64,13 +64,13 @@ This second line will allow for Authentication logs to be sent to Log01
 The apache2 package will need to be installed on web01 and allowed through the system firewall before this to both allow a webpage to visit and to allow the associated logs to be created.  
 
 Create a configuration file named 02-apache2.conf in Web01's /etc/ryslog.d directory. This file should contain the following:  
-`module(load="imfile" PollingInterval="10" statefile.directory="/var/spool/rsyslog")  
+```module(load="imfile" PollingInterval="10" statefile.directory="/var/spool/rsyslog")  
 input(type="imfile"  
       File="/var/log/apache2/error.log"  
       Tag="http_error"  
       Severity="error"  
       Facility="local6")  
-local6.error        @172.16.200.11:514`  
+local6.error        @172.16.200.11:514```  
 
 Since this will using port 514, be sure to allow that through your system firewall as well. You can verify this configuration file with the following command `rsyslogd -N1 -f /etc/rsyslog.d/02-apache2.conf`, and then restart rsyslog.  
 
@@ -89,9 +89,9 @@ Prerequisites: Make sure Zeek is installed on the machine, there are two interfa
 Go into Splunk, go to the Settings tab, Data, Indexes, New Index, and create a new index named zeek.  
 
 Create a Splunk user on the Zeek machine with:  
-`sudo groupadd splunk  
+```sudo groupadd splunk  
 sudo useradd splunk -g splunk -G zeek
-sudo passwd splunk`  
+sudo passwd splunk```  
 
 Next, we will install a Splunk Universal Forwarder. For the first part of this step, you will need to login to the official Splunk page and acquire a wget download command to download the forwarder to our machine. Once you use wget, use rpm to install the file, with the file name being the file named in the wget link.  
 
@@ -102,20 +102,20 @@ Edit /opt/splunkforwarder/etc/system/local/limits.conf to have
 maxKBps = 0`, removing the default limit for the processor.  
 
 Edit /opt/splunkforwarder/etc/system/local/inputs.conf to contain the following:
-`[default]  
+```[default]  
 host = sensor  
 [monitor:///opt/zeek/logs/current/conn.log]  
 _TCP_ROUTING = *  
 index = zeek  
-sourcetype = zeek_conn`  
+sourcetype = zeek_conn```  
 Continue with this pattern, changing the monitor and sourcetype to reflect the type of log you want for each Zeek log you want to forward.  
 
 Edit /opt/splunkforward/etc/system/local/outputs.conf to look like the following:  
-`[tcpout]  
+```[tcpout]  
 defaultGroup = default-autolb-group  
 [tcpout:default-autolb-group]  
 server = 172.16.200.11:9997  
-[tcpout-server://172.16.200.11:9997]`  
+[tcpout-server://172.16.200.11:9997]```  
 
 Make sure that the port listed above is allowed through any necessary firewalls. Finally, start the forward as the splunk user and make sure it was able to run properly.
 
@@ -128,9 +128,9 @@ To begin, download and unzip Sysmon from Sysinternals from the official Microsof
 
 Next, install and deploy the Splunk Universal Forwarders for Windows, and edit it's input.conf file to contain the following:  
 
-`[WinEventLog://Microsoft-Windows-Sysmon/Operational]  
+```[WinEventLog://Microsoft-Windows-Sysmon/Operational]  
 disabled = false  
 renderXml = true  
-source = XmlWinEventLog:Microsoft-Windows-Sysmon/Operational`  
+source = XmlWinEventLog:Microsoft-Windows-Sysmon/Operational```  
 
 Lastly, add the Splunk Add-On for Microsoft Sysmon to your Splunk server to make sure the logs have the proper formatting and codes for Splunk.
